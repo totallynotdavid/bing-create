@@ -8,35 +8,58 @@ const DEFAULT_TIMEOUTS: ResolvedTimeouts = {
   requestMs: 30_000,
 };
 
-export function validate(prompt: unknown, cookie: unknown): void {
+export function validatePrompt(prompt: unknown): string {
   if (typeof prompt !== "string" || !prompt.trim()) {
     throw new Error("Prompt must be a non-empty string");
   }
+  return prompt;
+}
+
+export function validateCookie(cookie: unknown): string {
   if (typeof cookie !== "string" || !cookie.trim()) {
     throw new Error(
       "options.cookie is required and must be a non-empty string",
     );
   }
+  return cookie;
 }
 
-/** Returns `value`, or `fallback` when it is `undefined`. Throws otherwise. */
+export function validateWatermark(watermark: unknown): boolean | undefined {
+  if (watermark === undefined) {
+    return undefined;
+  }
+  if (typeof watermark !== "boolean") {
+    throw new Error("options.watermark must be a boolean");
+  }
+  return watermark;
+}
+
+/** Returns `value`, or `fallback` when `value` is `undefined` and `fallback` is given. Throws otherwise. */
 export function oneOf<T extends string>(
-  name: string,
+  label: string,
   value: unknown,
   allowed: readonly T[],
-  fallback: T,
+  fallback?: T,
 ): T {
-  if (value === undefined) {
+  if (value === undefined && fallback !== undefined) {
     return fallback;
   }
   const match = allowed.find((candidate) => candidate === value);
   if (match === undefined) {
-    throw new Error(`options.${name} must be one of: ${allowed.join(", ")}`);
+    throw new Error(`${label} must be one of: ${allowed.join(", ")}`);
   }
   return match;
 }
 
 export function resolveTimeouts(timeouts?: Timeouts): ResolvedTimeouts {
+  if (
+    timeouts !== undefined &&
+    (typeof timeouts !== "object" ||
+      timeouts === null ||
+      Array.isArray(timeouts))
+  ) {
+    throw new Error("options.timeouts must be an object");
+  }
   const resolved = { ...DEFAULT_TIMEOUTS };
   for (const key of Object.keys(DEFAULT_TIMEOUTS) as (keyof Timeouts)[]) {
     const value = timeouts?.[key];

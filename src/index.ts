@@ -1,10 +1,25 @@
-export { createImages, createVideo } from "./client.ts";
+export {
+  applyTemplate,
+  applyTool,
+  createImages,
+  restyleImages,
+  uploadImage,
+} from "./client.ts";
 export type {
+  ApplyTemplateOptions,
+  ApplyToolOptions,
+  AspectRatio,
+  BinaryImage,
+  CreatedImage,
   CreateImagesOptions,
-  CreateVideoOptions,
+  ImageInput,
   ImageResult,
   Model,
-  AspectRatio,
+  PhotoTool,
+  Restyle,
+  RestyleImagesOptions,
+  Template,
   Timeouts,
-  VideoAspectRatio,
+  UploadedImage,
+  UploadImageOptions,
 } from "./types.ts";

@@ -1,6 +1,11 @@
 import { USER_AGENT } from "../constants.ts";
 import type { ResolvedTimeouts } from "./options.ts";
 
+export interface RequestOptions {
+  body?: RequestInit["body"];
+  headers?: Record<string, string>;
+}
+
 /**
  * Sends one request and runs `read` on the response. The timer covers `read`,
  * so a body that stalls after the headers also times out.
@@ -11,6 +16,7 @@ export async function request<T>(
   timeoutMs: number,
   method: "GET" | "POST",
   read: (response: Response) => Promise<T>,
+  extra?: RequestOptions,
 ): Promise<T> {
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
@@ -24,7 +30,9 @@ export async function request<T>(
         accept:
           "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "accept-language": "en-US,en;q=0.9",
+        ...extra?.headers,
       },
+      body: extra?.body,
       redirect: "manual",
       signal: controller.signal,
     });

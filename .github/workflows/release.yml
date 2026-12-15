@@ -104,8 +104,20 @@ jobs:
           npm init -y > /dev/null
           npm install "$RUNNER_TEMP"/package/*.tgz
           node --input-type=module -e '
-            import { createImages, createVideo } from "bing-create";
-            for (const fn of [createImages, createVideo]) {
+            import {
+              applyTemplate,
+              applyTool,
+              createImages,
+              restyleImages,
+              uploadImage,
+            } from "bing-create";
+            for (const fn of [
+              applyTemplate,
+              applyTool,
+              createImages,
+              restyleImages,
+              uploadImage,
+            ]) {
               if (typeof fn !== "function") throw new Error("missing export");
             }
           '
