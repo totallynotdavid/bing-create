@@ -41,19 +41,19 @@ secret.
 - oxfmt formats Markdown and YAML at 80 columns with `proseWrap` always
   (`.oxfmtrc.json`).
 - Imports include the `.ts` extension: `import { x } from "./client.ts"`.
-- Public types are string-literal unions (`Model`, `AspectRatio` in
-  `src/types.ts`), not enums. Use plain functions, not classes.
+- Public types are string-literal unions (`Model`, `AspectRatio`, `PhotoTool`,
+  `Template`, `Restyle` in `src/types.ts`), not enums. Use plain functions, not
+  classes.
 - Throw `Error` with a message that names the cause.
 - Tests use `bun:test`. Assert behavior and the thrown message. Keep parsing and
   URL tests offline; put anything that calls Bing in
   `tests/integration.test.ts`.
 
-## Add a model
+## Add a model, tool or template
 
-1. Add the name to `Model` in `src/types.ts`.
-2. Add an entry to `MODEL_CONFIGS` in `src/constants.ts` with its `mdl` value
-   and an `aspectRatioMap` that maps `square`, `landscape` and `portrait` to the
-   `ar` codes `1`, `2` and `3`.
-3. Run `createImages` with the model and check the number of URLs it returns.
-4. Add the model to the tables in [Images](../docs/images.md) and
-   [Bing API](../docs/bing-api.md).
+1. Add the union member in `src/types.ts`.
+2. Add its wire mapping in `MODEL_CONFIGS`, `PHOTO_TOOLS` or `TEMPLATES` in
+   `src/constants.ts`.
+3. Verify it against live Bing with `bun run test:integration`.
+4. Update the tables in [Images](../docs/images.md),
+   [Editing](../docs/editing.md) and [Bing API](../docs/bing-api.md).

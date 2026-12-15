@@ -1,7 +1,8 @@
 # Timeouts
 
-`createImages` and `createVideo` take the same `options.timeouts` object. Every
-field is optional.
+`createImages`, `applyTool`, `applyTemplate` and `restyleImages` take the same
+`options.timeouts` object. `uploadImage` takes `{ requestMs }`. Every field is
+optional.
 
 | Field          | Default   | Meaning                                           |
 | -------------- | --------- | ------------------------------------------------- |
@@ -11,15 +12,15 @@ field is optional.
 
 The defaults are `DEFAULT_TIMEOUTS` in
 [`src/shared/options.ts`](../src/shared/options.ts). Each value must be a finite
-number of 0 or more, or the call throws.
+number of 0 or more, or the call throws before sending a request.
 
 `requestMs` covers the whole request, from sending it to reading the last byte
-of the body. Each request waits for the smaller of `requestMs` and the
-generation time left when it starts. A request cut short that way throws
+of the body. Upload and start POST requests each wait up to `requestMs`. During
+polling, each request waits for the smaller of `requestMs` and the generation
+time left when it starts. A request cut short that way throws
 `Request timed out after <ms>ms`, not the generation timeout. The pause between
-polls is cut the same way, so the call never waits past `generationMs`. A video
-round sends up to two requests. The second does not start when no generation
-time is left. See [Errors](errors.md).
+polls is cut the same way, so polling never waits past `generationMs`. See
+[Errors](errors.md).
 
 Set `generationMs` above the longest wait you expect. Observed waits are in
-[Images](images.md#observed-not-verified).
+[Images](images.md#observed-behavior).
