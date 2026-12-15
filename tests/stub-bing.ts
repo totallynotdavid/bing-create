@@ -1,25 +1,44 @@
 import { afterEach } from "bun:test";
 
+export interface RecordedCall {
+  method: string;
+  url: URL;
+  headers: Headers;
+  body: RequestInit["body"];
+}
+
 type Handler = (
   url: URL,
   method: string,
   signal: AbortSignal | null | undefined,
+  call: RecordedCall,
 ) => Response | Promise<Response>;
 
 const realFetch = globalThis.fetch;
 
 /** Stubs only the network boundary. Code above `fetch` runs for real. */
-export function stubBing(handler: Handler): { requests: string[] } {
+export function stubBing(handler: Handler): {
+  requests: string[];
+  calls: RecordedCall[];
+} {
   const requests: string[] = [];
+  const calls: RecordedCall[] = [];
 
   globalThis.fetch = ((input: string | URL | Request, init?: RequestInit) => {
     const url = new URL(input instanceof Request ? input.url : input);
     const method = init?.method ?? "GET";
+    const call: RecordedCall = {
+      method,
+      url,
+      headers: new Headers(init?.headers),
+      body: init?.body,
+    };
     requests.push(`${method} ${url.pathname}`);
-    return Promise.resolve(handler(url, method, init?.signal));
+    calls.push(call);
+    return Promise.resolve(handler(url, method, init?.signal, call));
   }) as typeof fetch;
 
-  return { requests };
+  return { requests, calls };
 }
 
 afterEach(() => {
@@ -29,7 +48,22 @@ afterEach(() => {
 export function redirect(id: string): Response {
   return new Response(null, {
     status: 302,
-    headers: { location: `/images/create?q=x&rt=4&id=${id}` },
+    headers: {
+      location: `/images/create/ai-image-generator?q=x&rt=4&id=${id}`,
+    },
+  });
+}
+
+export function pollResult(...srcs: string[]): string {
+  return JSON.stringify({
+    status: 2,
+    records: [
+      {
+        requestId: "1-abc",
+        requestStatus: 2,
+        mediaItems: srcs.map((src) => ({ src })),
+      },
+    ],
   });
 }
 
@@ -44,19 +78,4 @@ export function stalledBody(signal: AbortSignal | null | undefined): Response {
       },
     }),
   );
-}
-
-/** Resolves with `response` after `ms`, or rejects when aborted first. */
-export function after(
-  ms: number,
-  signal: AbortSignal | null | undefined,
-  response: Response,
-): Promise<Response> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => resolve(response), ms);
-    signal?.addEventListener("abort", () => {
-      clearTimeout(timer);
-      reject(new DOMException("aborted", "AbortError"));
-    });
-  });
 }
